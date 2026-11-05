@@ -1,21 +1,31 @@
 # LineageOS 24 compatibility patches
 
-Apply from the source root if the corresponding fix is not already present:
+`device/xiaomi/flourite/vendorsetup.sh` applies this series automatically when
+you source `build/envsetup.sh`. Source it again after `repo sync` to restore
+any missing fixes. No network access or Git commits are performed.
+
+The helper checks all patches before applying any missing ones. Already-applied
+fixes are detected from their contents, including uncommitted changes. Missing
+projects, unfinished Git operations, conflicts, and local edits to files needing
+a patch stop the helper without applying the series. Unrelated edits are left
+untouched. An upstream rewrite may require updating a patch manually.
+
+These are shared source changes, not per-product overlays: they affect other
+devices built in the same checkout too. Envsetup discovers device hooks before
+product selection. If your tree uses `allowed-vendorsetup_sh-files`, include
+`device/xiaomi/flourite/vendorsetup.sh` in that list.
+
+Check without writing, or apply manually from the Android source root:
 
 ```sh
-git -C hardware/lineage/compat am \
-    ../../../device/xiaomi/flourite/patches/lineage-24.0/0002-compat-link-wfd-shim-against-libaudiobase.patch
-git -C hardware/nxp/keymint am \
-    ../../../device/xiaomi/flourite/patches/lineage-24.0/0004-keymint-isolate-source-transport-soname.patch
-git -C hardware/nxp/keymint apply \
-    ../../../device/xiaomi/flourite/patches/lineage-24.0/0006-keymint-support-sku-manifests.patch
-git -C system/sepolicy am \
-    ../../device/xiaomi/flourite/patches/lineage-24.0/0005-sepolicy-test-only-older-platform-versions.patch
-git -C frameworks/av apply \
-    ../../device/xiaomi/flourite/patches/lineage-24.0/0007-codec2-reject-invalid-hidl-configurables.patch
-git -C vendor/qcom/opensource/vibrator apply \
-    ../../../../device/xiaomi/flourite/patches/lineage-24.0/0008-vibrator-support-ics-haptics.patch
+bash device/xiaomi/flourite/apply_source_patches.sh --check
+bash device/xiaomi/flourite/apply_source_patches.sh
 ```
+
+The helper also accepts an explicit Android source root as its last argument.
+Errors are printed prominently: envsetup may continue loading other devices'
+hooks, so a returned shell prompt does not mean patch application succeeded.
+Fix the reported error and run the helper again before building.
 
 - 0002 supplies the WFD shim's AudioSystem dependency.
 - 0004 separates the source KeyMint transport from the stock Weaver transport.

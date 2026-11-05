@@ -26,8 +26,8 @@ PYTHONPATH=tools/extract-utils python3 device/xiaomi/flourite/extract-files.py /
 `firmware-sources.json` pins the CN additions by SHA-256. Only those paths
 come from CN; shared camera libraries and other bundled firmware stay on the
 Global base. Keep both original dumps separate. A Global-only dump is insufficient
-for a clean unified extraction. Apply compatibility patch 0006 before building
-so StrongBox is declared only for the NXP variants.
+for a clean unified extraction. Compatibility patch 0006 ensures that StrongBox
+is declared only for the NXP variants; envsetup applies it automatically.
 
 Both stock modem images are verified against `firmware-sources.json` and packaged
 in vendor. Extraction restores their omitted free FAT tail in temporary copies.
@@ -49,7 +49,10 @@ m bacon
 
 The kernel, all packaged modules, DTB and DTBO are built from source during
 the normal ROM build. No `device/xiaomi/flourite-kernel` checkout is required.
-See `patches/lineage-24.0` for the required platform compatibility patches.
+Sourcing `build/envsetup.sh` applies the required platform compatibility patches
+through `vendorsetup.sh`, skipping fixes already present. After `repo sync`,
+source envsetup again. Resolve any reported patch error before building.
+See `patches/lineage-24.0` for the patch list and manual checks.
 
 For Xiaomi Camera, include the matching `device/xiaomi/flourite-miuicamera`
 and `vendor/xiaomi/flourite-miuicamera` repositories. Without that companion,
