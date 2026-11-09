@@ -4,7 +4,11 @@
 on property:ro.persistent_properties.ready=true
     setprop vendor.flouriteparts.zram_request ${persist.sys.flouriteparts.zram_profile:-default}
     setprop vendor.flouriteparts.zram_mmd ${mmd.zram.enabled:-false}
+    setprop sys.flouriteparts.swappiness ${persist.sys.flouriteparts.swappiness:-60}
     start vendor.flourite-zram
+
+on property:sys.flouriteparts.swappiness=*
+    write /proc/sys/vm/swappiness ${sys.flouriteparts.swappiness}
 
 service vendor.flourite-zram /vendor/bin/sh /vendor/bin/init.kernel.post_boot-memory.sh --zram
     class core

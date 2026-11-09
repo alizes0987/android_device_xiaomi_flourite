@@ -27,3 +27,13 @@ r_dir_file(flourite_parts_app, sysfs_devices_system_cpu)
 system_internal_prop(flouriteparts_zram_request_prop)
 set_prop(flourite_parts_app, flouriteparts_zram_request_prop)
 neverallow { domain -init -flourite_parts_app } flouriteparts_zram_request_prop:property_service set;
+
+# Swappiness: app requests a value, init applies it to /proc/sys/vm/swappiness.
+system_internal_prop(flouriteparts_swappiness_prop)
+set_prop(flourite_parts_app, flouriteparts_swappiness_prop)
+neverallow { domain -init -flourite_parts_app } flouriteparts_swappiness_prop:property_service set;
+
+# Allow reading the current kernel swappiness.
+type proc_swappiness, fs_type, proc_type;
+allow flourite_parts_app proc_swappiness:file { getattr open read };
+allow init proc_swappiness:file rw_file_perms;
