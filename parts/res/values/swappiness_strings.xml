@@ -1,0 +1,9 @@
+<resources>
+    <string name="swappiness_title">Swappiness</string>
+    <string name="swappiness_current">Current swappiness: %1$d</string>
+    <string name="swappiness_range">0 (prefer RAM) … 200 (prefer swap). Default on this device: 60.</string>
+    <string name="swappiness_info">Drag the slider to change VM swappiness. The value is applied immediately and saved for the next boot.</string>
+    <string name="swappiness_pending">Saved for the next boot. The current kernel value may take a moment to update.</string>
+    <string name="swappiness_failed">Could not save the swappiness setting.</string>
+    <string name="swappiness_unavailable">Swappiness control is unavailable on this boot.</string>
+</resources>
