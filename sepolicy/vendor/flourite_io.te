@@ -1,0 +1,2 @@
+# Reapply normal readahead to mapped internal partitions after boot setup.
+allow vendor_qti_init_shell sysfs_dm:file w_file_perms;

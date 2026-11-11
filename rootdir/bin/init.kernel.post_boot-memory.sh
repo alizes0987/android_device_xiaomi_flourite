@@ -109,31 +109,20 @@ function enable_pasr()
 }
 
 function configure_read_ahead_kb_values() {
-	MemTotalStr=`cat /proc/meminfo | grep MemTotal`
-	MemTotal=${MemTotalStr:16:8}
-
-	dmpts=$(ls /sys/block/*/queue/read_ahead_kb | grep -e dm -e mmc -e sd)
-	# dmpts holds below read_ahead_kb nodes if exists:
-	# /sys/block/dm-0/queue/read_ahead_kb to /sys/block/dm-10/queue/read_ahead_kb
-	# /sys/block/sda/queue/read_ahead_kb to /sys/block/sdh/queue/read_ahead_kb
-
-	# Set 128 for <= 4GB &
-	# set 512 for >= 5GB targets.
-	if [ $MemTotal -le 4194304 ]; then
-		ra_kb=128
-	else
-		ra_kb=512
-	fi
-	if [ -f /sys/block/mmcblk0/bdi/read_ahead_kb ]; then
-		echo $ra_kb > /sys/block/mmcblk0/bdi/read_ahead_kb
-	fi
-	if [ -f /sys/block/mmcblk0rpmb/bdi/read_ahead_kb ]; then
-		echo $ra_kb > /sys/block/mmcblk0rpmb/bdi/read_ahead_kb
-	fi
-	for dm in $dmpts; do
-		if [ `cat $(dirname $dm)/../removable` -eq 0 ]; then
-			echo $ra_kb > $dm
-		fi
+	# Keep normal readahead bounded on UFS and its mapped partitions. The
+	# boot-time 2 MiB setting is replaced after kernel-post-boot completes.
+	for queue in /sys/block/sd*/queue /sys/block/dm-*/queue; do
+		[ -f "$queue/read_ahead_kb" ] || continue
+		case "$queue" in
+			/sys/block/sd*/queue)
+				# Leave USB/SCSI disks alone, including non-removable ones.
+				case "$(readlink -f "$queue/../device")" in
+					*ufshc/*) ;;
+					*) continue ;;
+				esac
+				;;
+		esac
+		echo 256 > "$queue/read_ahead_kb"
 	done
 }
 
@@ -222,5 +211,6 @@ function configure_memory_parameters() {
 
 case "$1" in
 	--zram) configure_zram_parameters ;;
+	--io) configure_read_ahead_kb_values ;;
 	*) configure_memory_parameters ;;
 esac

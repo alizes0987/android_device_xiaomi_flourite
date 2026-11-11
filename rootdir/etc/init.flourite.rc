@@ -72,6 +72,18 @@ on property:sys.boot_completed=1
     chown system system /sys/class/qcom-battery/fastcharge_enable
     chmod 0660 /sys/class/qcom-battery/fastcharge_enable
 
+# Apply normal readahead after Qualcomm's boot actions and CPU setup finish.
+on property:sys.boot_completed=1 && property:vendor.post_boot.parsed=1
+    start vendor.flourite-io
+
+service vendor.flourite-io /vendor/bin/sh /vendor/bin/init.kernel.post_boot-memory.sh --io
+    class core
+    user root
+    group root
+    seclabel u:r:vendor_qti_init_shell:s0
+    disabled
+    oneshot
+
 # The second endpoint is consumed by sensors.ultrasoundproximity.so.
 service vendor.sensors-hal-multihal /vendor/bin/hw/android.hardware.sensors-service.xiaomi-multihal
     override
