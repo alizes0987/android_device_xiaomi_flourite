@@ -133,16 +133,24 @@ if [ -d /proc/sys/walt ]; then
 	echo 40 > /proc/sys/walt/input_boost/input_boost_ms
 	echo 0 > /proc/sys/walt/input_boost/sched_boost_on_input
 
+	# Cover early FOD wake-up before the framework's display/ADPF hints.
+	# Separate requests expire after 180 ms and retain thermal/Parts caps.
+	if [ -f /proc/sys/walt/input_boost/fod_boost_freq ]; then
+		echo 1113600 0 0 0 1401600 0 0 0 > /proc/sys/walt/input_boost/fod_boost_freq
+		echo 180 > /proc/sys/walt/input_boost/fod_boost_ms
+	fi
+
 	echo "walt" > /sys/devices/system/cpu/cpufreq/policy0/scaling_governor
 	echo "walt" > /sys/devices/system/cpu/cpufreq/policy4/scaling_governor
 	echo "walt" > /sys/devices/system/cpu/cpufreq/policy7/scaling_governor
 
-	echo 0 > /sys/devices/system/cpu/cpufreq/policy0/walt/down_rate_limit_us
-	echo 0 > /sys/devices/system/cpu/cpufreq/policy0/walt/up_rate_limit_us
-	echo 0 > /sys/devices/system/cpu/cpufreq/policy4/walt/down_rate_limit_us
-	echo 0 > /sys/devices/system/cpu/cpufreq/policy4/walt/up_rate_limit_us
-	echo 0 > /sys/devices/system/cpu/cpufreq/policy7/walt/down_rate_limit_us
-	echo 0 > /sys/devices/system/cpu/cpufreq/policy7/walt/up_rate_limit_us
+	# Coalesce sub-millisecond updates while keeping boost response below a frame.
+	echo 1000 > /sys/devices/system/cpu/cpufreq/policy0/walt/down_rate_limit_us
+	echo 500 > /sys/devices/system/cpu/cpufreq/policy0/walt/up_rate_limit_us
+	echo 1000 > /sys/devices/system/cpu/cpufreq/policy4/walt/down_rate_limit_us
+	echo 500 > /sys/devices/system/cpu/cpufreq/policy4/walt/up_rate_limit_us
+	echo 1000 > /sys/devices/system/cpu/cpufreq/policy7/walt/down_rate_limit_us
+	echo 500 > /sys/devices/system/cpu/cpufreq/policy7/walt/up_rate_limit_us
 
 	echo 0 > /sys/devices/system/cpu/cpufreq/policy0/walt/pl
 	echo 0 > /sys/devices/system/cpu/cpufreq/policy4/walt/pl
