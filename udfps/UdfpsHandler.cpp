@@ -19,6 +19,7 @@
 
 #include <bitset>
 #include <cstdio>
+#include <cstring>
 #include <fcntl.h>
 #include <poll.h>
 #include <sys/ioctl.h>
@@ -75,8 +76,8 @@ AIBinder_Class* getTouchFeatureClass() {
 }
 
 static std::shared_ptr<disp_event_resp> parseDispEvent(int fd) {
-    // mi_disp_read() only returns complete events. FOD events consist of the
-    // event header plus a u32 payload, so consume both in one read.
+    // mi_disp_read() only returns complete events. FOD and power events each
+    // carry a u32 payload, so consume the header and payload in one read.
     constexpr size_t kEventSize = sizeof(disp_event) + sizeof(__u32);
     std::shared_ptr<disp_event_resp> response(
             static_cast<disp_event_resp*>(malloc(kEventSize)), free);
@@ -157,7 +158,7 @@ class FlouriteUdfpsHandler : public UdfpsHandler {
             PLOG(ERROR) << "failed to open " << TOUCH_DEV_PATH;
         }
 
-        // Thread to listen for fod ui changes
+        // Keep FOD readiness and display power changes on the same event queue.
         std::thread([this]() {
             android::base::unique_fd fd(open(DISP_FEATURE_PATH, O_RDWR));
             if (fd < 0) {
@@ -173,6 +174,12 @@ class FlouriteUdfpsHandler : public UdfpsHandler {
             if (ioctl(fd.get(), MI_DISP_IOCTL_REGISTER_EVENT, &displayEventRequest) < 0) {
                 LOG(ERROR) << "failed to register FOD event";
                 return;
+            }
+
+            displayEventRequest.type = MI_DISP_EVENT_POWER;
+            if (ioctl(fd.get(), MI_DISP_IOCTL_REGISTER_EVENT, &displayEventRequest) < 0) {
+                // Preserve the existing FOD path if power events are unavailable.
+                PLOG(WARNING) << "failed to register display power event";
             }
 
             struct pollfd dispEventPoll = {
@@ -203,22 +210,7 @@ class FlouriteUdfpsHandler : public UdfpsHandler {
                     continue;
                 }
 
-                if (response->base.type != MI_DISP_EVENT_FOD) {
-                    LOG(ERROR) << "unexpected display event: " << response->base.type;
-                    continue;
-                }
-
-                int value = response->data[0];
-                LOG(DEBUG) << "received data: " << std::bitset<8>(value);
-
-                bool localHbmUiReady = value & kLocalHbmUiReady;
-                bool requestLowBrightnessCapture = value & kFodLowBrightnessCapture;
-
-                mDevice->extCmd(mDevice, COMMAND_NIT,
-                                localHbmUiReady
-                                        ? (requestLowBrightnessCapture ? TARGET_BRIGHTNESS_110NIT
-                                                                       : TARGET_BRIGHTNESS_1000NIT)
-                                        : TARGET_BRIGHTNESS_OFF);
+                handleDisplayEvent(*response);
             }
         }).detach();
     }
@@ -316,6 +308,35 @@ class FlouriteUdfpsHandler : public UdfpsHandler {
     }
 
   private:
+    void handleDisplayEvent(const disp_event_resp& response) {
+        if (response.base.disp_id != MI_DISP_PRIMARY) {
+            return;
+        }
+
+        __u32 value;
+        std::memcpy(&value, response.data, sizeof(value));
+        if (response.base.type == MI_DISP_EVENT_POWER) {
+            rearmScreenOffFodMode(value);
+            return;
+        }
+
+        if (response.base.type != MI_DISP_EVENT_FOD) {
+            LOG(ERROR) << "unexpected display event: " << response.base.type;
+            return;
+        }
+
+        LOG(DEBUG) << "received data: " << std::bitset<8>(value);
+
+        bool localHbmUiReady = value & kLocalHbmUiReady;
+        bool requestLowBrightnessCapture = value & kFodLowBrightnessCapture;
+
+        mDevice->extCmd(mDevice, COMMAND_NIT,
+                        localHbmUiReady
+                                ? (requestLowBrightnessCapture ? TARGET_BRIGHTNESS_110NIT
+                                                               : TARGET_BRIGHTNESS_1000NIT)
+                                : TARGET_BRIGHTNESS_OFF);
+    }
+
     bool ensureTouchFeatureBinderLocked() {
         if (touch_feature_binder_.get() != nullptr) {
             return true;
@@ -342,8 +363,7 @@ class FlouriteUdfpsHandler : public UdfpsHandler {
         return true;
     }
 
-    bool setTouchFeatureMode(int32_t mode, int32_t value) {
-        std::lock_guard<std::mutex> lock(touch_feature_lock_);
+    bool setTouchFeatureModeLocked(int32_t mode, int32_t value) {
         if (!ensureTouchFeatureBinderLocked()) {
             return false;
         }
@@ -400,9 +420,36 @@ class FlouriteUdfpsHandler : public UdfpsHandler {
     }
 
     void setScreenOffFodMode(bool enabled) {
+        std::lock_guard<std::mutex> lock(touch_feature_lock_);
+        screen_off_fod_requested_ = enabled;
+        applyScreenOffFodModeLocked(enabled);
+    }
+
+    void rearmScreenOffFodMode(__u32 powerMode) {
+        switch (powerMode) {
+            case MI_DISP_POWER_LP1:
+            case MI_DISP_POWER_LP2:
+            case MI_DISP_POWER_STANDBY:
+            case MI_DISP_POWER_SUSPEND:
+            case MI_DISP_POWER_OFF:
+                break;
+            default:
+                // In particular, do not disarm a scan when the panel wakes up.
+                return;
+        }
+
+        std::lock_guard<std::mutex> lock(touch_feature_lock_);
+        // Reassert modes after display/touch transitions, but never restart
+        // authentication after cancel() or onAuthenticationSucceeded().
+        if (screen_off_fod_requested_) {
+            applyScreenOffFodModeLocked(true);
+        }
+    }
+
+    void applyScreenOffFodModeLocked(bool enabled) {
         const int32_t value = enabled ? 1 : 0;
-        const bool fodEnabled = setTouchFeatureMode(XIAOMI_TOUCH_FOD_ENABLE, value);
-        const bool iconEnabled = setTouchFeatureMode(XIAOMI_TOUCH_FOD_ICON_ENABLE, value);
+        const bool fodEnabled = setTouchFeatureModeLocked(XIAOMI_TOUCH_FOD_ENABLE, value);
+        const bool iconEnabled = setTouchFeatureModeLocked(XIAOMI_TOUCH_FOD_ICON_ENABLE, value);
         if (!fodEnabled || !iconEnabled) {
             LOG(WARNING) << "failed to " << (enabled ? "arm" : "disarm")
                          << " screen-off UDFPS touch modes";
@@ -418,6 +465,7 @@ class FlouriteUdfpsHandler : public UdfpsHandler {
     android::base::unique_fd disp_fd_;
     android::base::unique_fd touch_fd_;
     std::mutex touch_feature_lock_;
+    bool screen_off_fod_requested_ = false;
     ndk::SpAIBinder touch_feature_binder_;
     bool mAuthSuccess = false;
 };
