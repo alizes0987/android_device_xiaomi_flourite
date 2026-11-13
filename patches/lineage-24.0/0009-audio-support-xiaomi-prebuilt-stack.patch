@@ -1,0 +1,78 @@
+From: lufrz <314570110+lufrz@users.noreply.github.com>
+Subject: [PATCH] audio: Support Xiaomi prebuilt stack
+
+Combine the amplifier ABI export and AudioReach compatibility fixes so
+envsetup can preflight the complete change before applying any patches.
+Keep the karaoke telemetry hooks as ABI-only no-ops.
+
+diff --git a/hal/Android.bp b/hal/Android.bp
+index 22d0ca56..59e1e1e1 100644
+--- a/hal/Android.bp
++++ b/hal/Android.bp
+@@ -87,6 +87,8 @@ target_board_platform_cc_library_shared {
+     ],
+
+     include_dirs: [
++        "hardware/qcom-caf/sm8650/audio/agm/ipc/HwBinders/agm_ipc_service/inc",
++        "hardware/qcom-caf/sm8650/audio/pal/ipc/HwBinders/pal_ipc_server/inc",
+         "system/media/audio_effects/include",
+     ],
+
+diff --git a/hal/AudioDevice.cpp b/hal/AudioDevice.cpp
+index d8aa7ca5..057073ee 100644
+--- a/hal/AudioDevice.cpp
++++ b/hal/AudioDevice.cpp
+@@ -64,6 +64,15 @@
+ #include "audio_extn.h"
+ #include "battery_listener.h"
+
++// Kept for ABI compatibility with Xiaomi amplifier calibration libraries.
++uint32_t ahal_log_lvl = AHAL_LOG_ERR | AHAL_LOG_WARN | AHAL_LOG_INFO | AHAL_LOG_DBG;
++
++// Xiaomi's karaoke plugin expects telemetry hooks exported by the stock HAL.
++// They do not participate in audio routing, so keep them as ABI-only shims.
++void send_karaoke_data_to_xlog(int) {}
++void send_audio_silent_observer_to_xlog_counted(
++        int, const char *, const char *, const char *, int, const char *, const char *, long) {}
++
+ #define MIC_CHARACTERISTICS_XML_FILE "/vendor/etc/microphone_characteristics.xml"
+ static pal_device_id_t in_snd_device = PAL_DEVICE_NONE;
+ microphone_characteristics_t AudioDevice::microphones;
+diff --git a/hal/inc/AudioCommon.h b/hal/inc/AudioCommon.h
+index 7bb199d4..656461ca 100644
+--- a/hal/inc/AudioCommon.h
++++ b/hal/inc/AudioCommon.h
+@@ -43,26 +43,27 @@
+ #define AHAL_LOG_DBG             (0x8) /**< debug message, required at minimum for debug.*/
+ #define AHAL_LOG_VERBOSE         (0x10)/**< verbose message, useful primarily to help developers debug low-level code */
+
+-static uint32_t ahal_log_lvl = AHAL_LOG_ERR|AHAL_LOG_WARN|AHAL_LOG_INFO|AHAL_LOG_DBG; /*TODO make this dynamic*/
++static uint32_t ahal_local_log_lvl = AHAL_LOG_ERR | AHAL_LOG_WARN |
++        AHAL_LOG_INFO | AHAL_LOG_DBG; /* TODO: make this dynamic. */
+
+
+ #define AHAL_ERR(arg,...)                                          \
+-    if (ahal_log_lvl & AHAL_LOG_ERR) {                              \
++    if (ahal_local_log_lvl & AHAL_LOG_ERR) {                        \
+         ALOGE("%s: %d: "  arg, __func__, __LINE__, ##__VA_ARGS__);\
+     }
+ #define AHAL_WARN(arg,...)                                          \
+-    if (ahal_log_lvl & AHAL_LOG_WARN) {                              \
++    if (ahal_local_log_lvl & AHAL_LOG_WARN) {                        \
+         ALOGW("%s: %d: "  arg, __func__, __LINE__, ##__VA_ARGS__);\
+     }
+ #define AHAL_DBG(arg,...)                                           \
+-    if (ahal_log_lvl & AHAL_LOG_DBG) {                               \
++    if (ahal_local_log_lvl & AHAL_LOG_DBG) {                         \
+         ALOGD("%s: %d: "  arg, __func__, __LINE__, ##__VA_ARGS__); \
+     }
+ #define AHAL_INFO(arg,...)                                         \
+-    if (ahal_log_lvl & AHAL_LOG_INFO) {                             \
++    if (ahal_local_log_lvl & AHAL_LOG_INFO) {                       \
+         ALOGI("%s: %d: "  arg, __func__, __LINE__, ##__VA_ARGS__);\
+     }
+ #define AHAL_VERBOSE(arg,...)                                      \
+-    if (ahal_log_lvl & AHAL_LOG_VERBOSE) {                          \
++    if (ahal_local_log_lvl & AHAL_LOG_VERBOSE) {                    \
+         ALOGV("%s: %d: "  arg, __func__, __LINE__, ##__VA_ARGS__);\
+     }
