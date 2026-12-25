@@ -113,8 +113,8 @@ PRODUCT_PACKAGES += \
     libvolumelistener
 
 # Dolby Atmos
-PRODUCT_PACKAGES += \
-    LunarisDolby
+# PRODUCT_PACKAGES += \
+#     LunarisDolby
 
 AUDIO_HAL_DIR := hardware/qcom-caf/sm8650/audio/primary-hal
 

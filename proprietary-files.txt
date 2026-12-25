@@ -1781,7 +1781,7 @@ vendor/bin/ATFWD-daemon
 vendor/bin/SoterProvisioningTool
 vendor/bin/adpl
 vendor/bin/adsprpcd
-vendor/bin/audioadsprpcd;REQUIRED=vendor.qti.audio-adsprpc-service.rc
+# vendor/bin/audioadsprpcd;REQUIRED=vendor.qti.audio-adsprpc-service.rc
 vendor/bin/batterysecret
 vendor/bin/cdsprpcd
 vendor/bin/cnd
@@ -2560,7 +2560,7 @@ vendor/lib64/hw/android.hardware.bluetooth@1.0-impl-qti.so
 vendor/lib64/hw/android.hardware.bluetooth@1.1-impl-qti.so
 vendor/lib64/hw/android.hardware.gnss@ally-gps-so.so
 vendor/lib64/hw/audio.bluetooth_qti.default.so
-vendor/lib64/hw/audio.primary.volcano.so
+# vendor/lib64/hw/audio.primary.volcano.so
 vendor/lib64/hw/camera.qcom.milos.so;DISABLE_CHECKELF
 vendor/lib64/hw/camera.qcom.so;DISABLE_CHECKELF
 vendor/lib64/hw/com.dsi.ant@1.0-impl.so
@@ -2674,7 +2674,7 @@ vendor/lib64/libaudiofeaturestats.so
 vendor/lib64/libbacklight-calib.so
 vendor/lib64/libbase64.so
 vendor/lib64/libbatching.so
-vendor/lib64/libbatterylistener.so
+# vendor/lib64/libbatterylistener.so
 vendor/lib64/libbitmlengine.so
 vendor/lib64/libbitmlenginev2.so
 vendor/lib64/libbluetooth_audio_session_aidl_qti.so
@@ -2773,7 +2773,7 @@ vendor/lib64/libfastcvopt.so
 vendor/lib64/libfastmessage.so;DISABLE_CHECKELF
 vendor/lib64/libfeutils.so
 vendor/lib64/libfilefinder.so
-vendor/lib64/libfmpal.so
+# vendor/lib64/libfmpal.so
 vendor/lib64/libgame_enhance.so
 vendor/lib64/libgamepoweroptfeature.so
 vendor/lib64/libgdtap.so
@@ -2798,7 +2798,7 @@ vendor/lib64/libhdr_tm.so
 vendor/lib64/libhdrdynamic.so
 vendor/lib64/libhdrdynamicootf.so
 vendor/lib64/libhdrvivid.so
-vendor/lib64/libhfp_pal.so
+# vendor/lib64/libhfp_pal.so
 vendor/lib64/libhistogram.so
 vendor/lib64/libhme.so;DISABLE_CHECKELF
 vendor/lib64/libhotword_intf.so
@@ -3178,12 +3178,12 @@ vendor/lib64/rfs/dsp/libscveT2T_skel.so
 vendor/lib64/rfs/dsp/libvrt_aide_dsp_skel.so
 vendor/lib64/sensors.qsh.so
 vendor/lib64/soundfx/libasphere.so
-vendor/lib64/soundfx/libqcompostprocbundle.so
-vendor/lib64/soundfx/libqcomvisualizer.so
-vendor/lib64/soundfx/libqcomvoiceprocessing.so
+# vendor/lib64/soundfx/libqcompostprocbundle.so
+# vendor/lib64/soundfx/libqcomvisualizer.so
+# vendor/lib64/soundfx/libqcomvoiceprocessing.so
 vendor/lib64/soundfx/libquasar.so
 vendor/lib64/soundfx/libshoebox.so
-vendor/lib64/soundfx/libvolumelistener.so
+# vendor/lib64/soundfx/libvolumelistener.so
 vendor/lib64/vendor.display.color@1.0.so
 vendor/lib64/vendor.display.color@1.1.so
 vendor/lib64/vendor.display.color@1.2.so
