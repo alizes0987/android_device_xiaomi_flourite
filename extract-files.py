@@ -71,8 +71,6 @@ lib_fixups: lib_fixups_user_type = {
 }
 
 blob_fixups: blob_fixups_user_type = {
-    'vendor/etc/camera/cameraopt_perf.json': blob_fixup()
-        .call(fixup_camera_performance),
     # The device init script selects NXP or TMS before starting any NFC HAL.
     (
         'odm/etc/init/nfc-service-nxp.rc',
@@ -81,12 +79,6 @@ blob_fixups: blob_fixups_user_type = {
     ): blob_fixup()
         .regex_replace(r'(?m)^    disabled\r?\n', '')
         .regex_replace(r'(?m)^(service [^\r\n]+)', r'\1\n    disabled'),
-    # Dedicated Night profile for OVX8000; leave S5KHPE tuning unchanged.
-    (
-        'odm/lib64/camera/com.qti.tuned.flourite_sunny_ovx8000_wide_gl_ii.bin',
-        'odm/lib64/camera/com.qti.tuned.flourite_ofilm_ovx8000_wide_gl_i.bin',
-    ): blob_fixup()
-        .call(fixup_camera_night_tuning),
     # Keep CHI sensor clients on the legacy NCS transport.
     (
         'odm/etc/camera/camxoverridesettings.txt',
@@ -125,11 +117,6 @@ blob_fixups: blob_fixups_user_type = {
             'android.media.audio.common.types-V4-cpp.so',
             'android.media.audio.common.types-V5-cpp.so'
         ),
-    'system_ext/lib64/vendor.qti.hardware.qccsyshal@1.2-halimpl.so': blob_fixup()
-        .replace_needed(
-            'libprotobuf-cpp-full.so',
-            'libprotobuf-cpp-full-21.7.so'
-    ),
     'vendor/bin/slim_daemon': blob_fixup()
         .replace_needed(
             'libsensorndkbridge.so',
@@ -196,25 +183,10 @@ blob_fixups: blob_fixups_user_type = {
     # only libcameraopt imports the legacy, unmangled SetTaskProfiles symbol.
     'vendor/lib64/libcameraopt.so': blob_fixup()
         .add_needed('libprocessgroup_shim.so'),
-    'odm/lib64/camera/plugins/com.xiaomi.plugin.arcsoftsll.so': blob_fixup()
-        .call(fixup_camera_night_metadata),
-    # VNDK 34 camera objects reserve 0x100 bytes; current libui needs 0xd30.
-    # Patch only audited allocation instructions, with normalized text hashes.
-    (
-        'odm/lib64/camera/components/com.jigan.node.videobokeh.so',
-        'odm/lib64/camera/plugins/com.xiaomi.plugin.filter.so',
-        'vendor/lib64/libcom.xiaomi.grallocutils.so',
-        'vendor/lib64/libcom.xiaomi.mawutils.so',
-        'vendor/lib64/libcom.xiaomi.mawutilsold.so',
-    ): blob_fixup()
-        .call(fixup_camera_graphicbuffer),
     'vendor/lib64/libmicamera_hal_core.so': blob_fixup()
-        .call(fixup_camera_graphicbuffer)
-        .call(fixup_camera_raw_metadata)
         .add_needed('libflourite_camera_metadata.so')
         .add_needed('libui_shim.so')
-        .replace_needed('libtinyxml2.so', 'libtinyxml2-v34.so')
-        .call(verify_camera_raw_metadata),
+        .replace_needed('libtinyxml2.so', 'libtinyxml2-v34.so'),
     (
         'odm/lib64/anc.hal.so',
         'vendor/bin/qseecom_sample_client',
@@ -261,12 +233,6 @@ blob_fixups: blob_fixups_user_type = {
         ),
     'vendor/etc/seccomp_policy/c2audio.vendor.ext-arm64.policy': blob_fixup()
         .add_line_if_missing('setsockopt: 1'),
-    (
-        'system_ext/etc/seccomp_policy/tcmd.policy',
-        'vendor/etc/seccomp_policy/atfwd@2.0.policy',
-        'vendor/etc/seccomp_policy/qesdksec.policy',
-    ): blob_fixup()
-        .add_line_if_missing('lseek: 1'),
     'vendor/etc/vintf/manifest/c2_manifest_vendor.xml': blob_fixup()
         .regex_replace('.+DOLBY.+\n', ''),
     (
