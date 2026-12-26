@@ -293,9 +293,9 @@ module = ExtractUtilsModule(
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(add_help=False)
-    parser.add_argument('--china-source', help='Extracted OS3.0.318.0.WPRCNXM stock directory')
-    parser.add_argument('--global-modem', help='Stock OS3.0.306.0.WPRMIXM modem.img')
-    parser.add_argument('--china-modem', help='Stock OS3.0.318.0.WPRCNXM modem.img')
+    parser.add_argument('--china-source', help='Extracted OS4.0.1.0.XPRCNXM stock directory')
+    parser.add_argument('--global-modem', help='Stock OS4.0.1.0.XPRMIXM modem.img')
+    parser.add_argument('--china-modem', help='Stock OS4.0.1.0.XPRCNXM modem.img')
     variant_args, remaining = parser.parse_known_args()
     sys.argv[1:] = remaining
     utils = FlouriteExtractUtils.device(module)
