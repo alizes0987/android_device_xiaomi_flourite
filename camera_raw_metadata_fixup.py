@@ -46,6 +46,22 @@ FIRMWARE_306 = {
     },
 }
 
+# OS4.0.1.0 camera core after the GraphicBuffer allocation fix. The ordered
+# symbol layout changed, but the relocation/hash/version tables did not.
+FIRMWARE_OS4 = {
+    'text_size': 0x370D30,
+    'text_sha256': '6aade10ea339b724413649d9272cd7340e71ce87ec81ed2699b41cec3aca8cc1',
+    'symbol_layout_sha256': '1be8cac67335401f2300fecfc261ee05e2dd002b0093d99328bb64dace464106',
+    'tables': {
+        '.gnu.hash': 'cda3be161743e673f5028329d4d033582cf5255e3e6edb87f31a524d4e79231b',
+        '.gnu.version': '5736a462ab6a0e53dd41e9bf8fa91eeec5ed137d579dba11b6cdd91e5cc2cf21',
+        '.gnu.version_r': '660910e3995248682c56e7d5a87e95a2537385721cf526b76ea565fac75aef17',
+        '.rela.dyn': 'f9e82d6308380274bf24df2c64e84578dfbd639d3db21857589ff9376f89377b',
+        '.relr.dyn': 'ffa8f9d4cf05f6358740f3a0a11a6b2c0c5d2cdb0e094cd4e89a468f05586798',
+        '.rela.plt': 'a381bac9245fed8cde6150a18a15b9b483778daf6add636b5fc509ffb4827cb1',
+    },
+}
+
 
 def _cstring(data, offset):
     if not 0 <= offset < len(data):
@@ -115,10 +131,14 @@ class CameraElf:
 
 def _check_text(elf):
     text = elf.sections['.text']
-    version = FIRMWARE_306 if text[5] == FIRMWARE_306['text_size'] else {
+    versions = {
+        FIRMWARE_306['text_size']: FIRMWARE_306,
+        FIRMWARE_OS4['text_size']: FIRMWARE_OS4,
+    }
+    version = versions.get(text[5], {
         'text_size': TEXT_SIZE, 'text_sha256': TEXT_SHA256,
         'symbol_layout_sha256': SYMBOL_LAYOUT_SHA256, 'tables': TABLE_SHA256,
-    }
+    })
     if (text[3] != TEXT_VA or text[5] != version['text_size'] or
             hashlib.sha256(elf.contents(text)).hexdigest() != version['text_sha256']):
         raise ValueError('Camera text changed; re-audit RAW metadata call sites')

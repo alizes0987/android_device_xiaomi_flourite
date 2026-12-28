@@ -183,10 +183,23 @@ blob_fixups: blob_fixups_user_type = {
     # only libcameraopt imports the legacy, unmangled SetTaskProfiles symbol.
     'vendor/lib64/libcameraopt.so': blob_fixup()
         .add_needed('libprocessgroup_shim.so'),
+    (
+        'odm/lib64/camera/components/com.jigan.node.videobokeh.so',
+        'odm/lib64/camera/plugins/com.xiaomi.plugin.filter.so',
+        'vendor/lib64/libcom.xiaomi.grallocutils.so',
+        'vendor/lib64/libcom.xiaomi.mawutils.so',
+        'vendor/lib64/libcom.xiaomi.mawutilsold.so',
+    ): blob_fixup()
+        .call(fixup_camera_graphicbuffer),
+    'odm/lib64/camera/plugins/com.xiaomi.plugin.arcsoftsll.so': blob_fixup()
+        .call(fixup_camera_night_metadata),
     'vendor/lib64/libmicamera_hal_core.so': blob_fixup()
+        .call(fixup_camera_graphicbuffer)
+        .call(fixup_camera_raw_metadata)
         .add_needed('libflourite_camera_metadata.so')
         .add_needed('libui_shim.so')
-        .replace_needed('libtinyxml2.so', 'libtinyxml2-v34.so'),
+        .replace_needed('libtinyxml2.so', 'libtinyxml2-v34.so')
+        .call(verify_camera_raw_metadata),
     (
         'odm/lib64/anc.hal.so',
         'vendor/bin/qseecom_sample_client',

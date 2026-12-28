@@ -51,6 +51,15 @@ CAMERA_ALLOCATIONS_306 = {
     ),
 }
 
+# OS4.0.1.0 camera core. The two 0x2f2178 and 0x3902b4 allocations are not
+# GraphicBuffer constructors and are intentionally left untouched.
+CAMERA_ALLOCATIONS_OS4 = {
+    'vendor/lib64/libmicamera_hal_core.so': (
+        0x115000, 0x370D30, (0x21EE3C, 0x21F5F0),
+        'c8903ded910a9470d7fdb3ace56804d5de3d7fb37fef11fccd40bdd02be5d446',
+    ),
+}
+
 
 def patched_text(data, spec):
     start, size, addresses, expected_hash = spec
@@ -76,13 +85,17 @@ def fixup_camera_graphicbuffer(ctx, file, file_path, *args, **kwargs):
     from extract_utils.elf_parser import ELFFile, EM
 
     spec = CAMERA_ALLOCATIONS[file.dst]
-    if file.dst in CAMERA_ALLOCATIONS_306:
+    variants = (CAMERA_ALLOCATIONS_306, CAMERA_ALLOCATIONS_OS4)
+    if any(file.dst in variant for variant in variants):
         # Select by the actual ELF .text size; hashes still validate all bytes.
         from camera_raw_metadata_fixup import CameraElf
         from pathlib import Path
         elf_view = CameraElf(Path(file_path).read_bytes())
-        if elf_view.sections['.text'][5] == CAMERA_ALLOCATIONS_306[file.dst][1]:
-            spec = CAMERA_ALLOCATIONS_306[file.dst]
+        text_size = elf_view.sections['.text'][5]
+        for variant in variants:
+            if file.dst in variant and text_size == variant[file.dst][1]:
+                spec = variant[file.dst]
+                break
     start, size, addresses, _ = spec
     with open(file_path, 'rb') as stream:
         elf = ELFFile(stream)
