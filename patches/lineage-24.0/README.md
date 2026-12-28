@@ -38,3 +38,5 @@ Fix the reported error and run the helper again before building.
   so the helper can check and apply their dependent changes together. The xlog
   hooks are no-ops; this does not enable telemetry, change audio routing or
   replace the product's selected prebuilt HAL.
+- 0010 drops the source audio HAL's duplicate base VINTF fragment; the device
+  tree's full audio manifest supplies the stock declaration instead.

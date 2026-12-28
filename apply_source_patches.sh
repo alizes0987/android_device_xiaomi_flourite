@@ -32,6 +32,7 @@ patches=(
     'frameworks/av:0007-codec2-reject-invalid-hidl-configurables.patch'
     'vendor/qcom/opensource/vibrator:0008-vibrator-support-ics-haptics.patch'
     'hardware/qcom-caf/sm8650/audio/primary-hal:0009-audio-support-xiaomi-prebuilt-stack.patch'
+    'hardware/qcom-caf/sm8650/audio/primary-hal:0010-audio-remove-duplicate-vintf-fragment.patch'
 )
 pending=()
 

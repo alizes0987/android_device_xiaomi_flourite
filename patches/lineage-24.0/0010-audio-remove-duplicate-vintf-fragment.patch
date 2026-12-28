@@ -1,0 +1,14 @@
+diff --git a/hal/Android.bp b/hal/Android.bp
+--- a/hal/Android.bp
++++ b/hal/Android.bp
+@@ -33,9 +33,7 @@
+         },
+     },
+ 
+-    vintf_fragments: [
+-        "configs/common/manifest_non_qmaa.xml",
+-    ] + select(soong_config_variable("qtiaudio", "feature_lsm_hidl"), {
++    vintf_fragments: select(soong_config_variable("qtiaudio", "feature_lsm_hidl"), {
+         "true": ["configs/common/manifest_non_qmaa_extn.xml"],
+         default: [],
+     }),
