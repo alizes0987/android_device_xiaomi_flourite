@@ -78,16 +78,6 @@ PRODUCT_PACKAGES += \
     manifest_flourite_audio.xml
 
 PRODUCT_PACKAGES += \
-    flourite_audio_odm_cn_symlink \
-    flourite_audio_odm_cn_qssi_symlink \
-    flourite_audio_odm_global_symlink \
-    flourite_audio_odm_global_qssi_symlink \
-    flourite_audio_vendor_cn_symlink \
-    flourite_audio_vendor_cn_qssi_symlink \
-    flourite_audio_vendor_global_symlink \
-    flourite_audio_vendor_global_qssi_symlink
-
-PRODUCT_PACKAGES += \
     audioadsprpcd \
     audio.bluetooth.default \
     audio.r_submix.default \
@@ -121,6 +111,26 @@ AUDIO_HAL_DIR := hardware/qcom-caf/sm8650/audio/primary-hal
 PRODUCT_COPY_FILES += \
     $(call find-copy-subdir-files,*,$(LOCAL_PATH)/configs/audio/sku_volcano,$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_volcano) \
     $(AUDIO_HAL_DIR)/configs/common/audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_policy_configuration.xml
+
+# The image builder dereferences the audio SKU directory symlinks into empty
+# directories. Install the target files under each SKU name instead.
+PRODUCT_COPY_FILES += \
+    vendor/xiaomi/flourite/proprietary/odm/etc/audio/sku_volcano/adsp_sleep_monitor.conf:$(TARGET_COPY_OUT_ODM)/etc/audio/sku_flourite_cn/adsp_sleep_monitor.conf \
+    vendor/xiaomi/flourite/proprietary/odm/etc/audio/sku_volcano/mixer_paths_overlay_dynamic.xml:$(TARGET_COPY_OUT_ODM)/etc/audio/sku_flourite_cn/mixer_paths_overlay_dynamic.xml \
+    vendor/xiaomi/flourite/proprietary/odm/etc/audio/sku_volcano/mixer_paths_overlay_static.xml:$(TARGET_COPY_OUT_ODM)/etc/audio/sku_flourite_cn/mixer_paths_overlay_static.xml \
+    vendor/xiaomi/flourite/proprietary/odm/etc/audio/sku_volcano/mixer_paths_volcano_mtp.xml:$(TARGET_COPY_OUT_ODM)/etc/audio/sku_flourite_cn/mixer_paths_volcano_mtp.xml \
+    vendor/xiaomi/flourite/proprietary/odm/etc/audio/sku_volcano/resourcemanager_volcano_mtp.xml:$(TARGET_COPY_OUT_ODM)/etc/audio/sku_flourite_cn/resourcemanager_volcano_mtp.xml \
+    vendor/xiaomi/flourite/proprietary/odm/etc/audio/sku_volcano/adsp_sleep_monitor.conf:$(TARGET_COPY_OUT_ODM)/etc/audio/sku_flourite_global/adsp_sleep_monitor.conf \
+    vendor/xiaomi/flourite/proprietary/odm/etc/audio/sku_volcano/mixer_paths_overlay_dynamic.xml:$(TARGET_COPY_OUT_ODM)/etc/audio/sku_flourite_global/mixer_paths_overlay_dynamic.xml \
+    vendor/xiaomi/flourite/proprietary/odm/etc/audio/sku_volcano/mixer_paths_overlay_static.xml:$(TARGET_COPY_OUT_ODM)/etc/audio/sku_flourite_global/mixer_paths_overlay_static.xml \
+    vendor/xiaomi/flourite/proprietary/odm/etc/audio/sku_volcano/mixer_paths_volcano_mtp.xml:$(TARGET_COPY_OUT_ODM)/etc/audio/sku_flourite_global/mixer_paths_volcano_mtp.xml \
+    vendor/xiaomi/flourite/proprietary/odm/etc/audio/sku_volcano/resourcemanager_volcano_mtp.xml:$(TARGET_COPY_OUT_ODM)/etc/audio/sku_flourite_global/resourcemanager_volcano_mtp.xml \
+    vendor/xiaomi/flourite/proprietary/odm/etc/audio/sku_volcano_qssi/audio_policy_configuration.xml:$(TARGET_COPY_OUT_ODM)/etc/audio/sku_flourite_cn_qssi/audio_policy_configuration.xml \
+    vendor/xiaomi/flourite/proprietary/odm/etc/audio/sku_volcano_qssi/audio_policy_configuration.xml:$(TARGET_COPY_OUT_ODM)/etc/audio/sku_flourite_global_qssi/audio_policy_configuration.xml \
+    vendor/xiaomi/flourite/proprietary/vendor/etc/audio/sku_volcano/audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_flourite_cn/audio_policy_configuration.xml \
+    vendor/xiaomi/flourite/proprietary/vendor/etc/audio/sku_volcano/audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_flourite_global/audio_policy_configuration.xml \
+    vendor/xiaomi/flourite/proprietary/vendor/etc/audio/sku_volcano_qssi/audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_flourite_cn_qssi/audio_policy_configuration.xml \
+    vendor/xiaomi/flourite/proprietary/vendor/etc/audio/sku_volcano_qssi/audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_flourite_global_qssi/audio_policy_configuration.xml
 
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/audio/audio_policy_volumes.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_policy_volumes.xml \
